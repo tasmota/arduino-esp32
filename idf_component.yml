@@ -89,6 +89,11 @@ dependencies:
     require: public
     rules:
       - if: "target in [esp32, esp32s2, esp32s3, esp32s31]"
+  espressif/usb:
+    version: "^1.6.1"
+    require: public
+    rules:
+      - if: "idf_version >= 6.0 && target in [esp32s2, esp32s3, esp32p4, esp32s31, esp32h4]"
   espressif/lan867x:
     version: "^2.0.0"
     rules:
