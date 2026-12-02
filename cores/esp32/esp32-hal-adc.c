@@ -61,11 +61,11 @@ __attribute__((weak)) uint32_t esp_efuse_rtc_calib_get_cal_voltage(uint32_t atte
 
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 2, 0)
 #include "hal/adc_ll.h"
-#define SOC_ADC_MAX_CHANNEL_NUM ADC_LL_MAX_CHANNEL_NUM
-#define SOC_ADC_CHANNEL_NUM(unit_id) ADC_LL_CHANNEL_NUM(unit_id)
-#define SOC_ADC_RTC_MIN_BITWIDTH ADC_LL_RTC_MIN_BITWIDTH
-#define SOC_ADC_RTC_MAX_BITWIDTH ADC_LL_RTC_MAX_BITWIDTH
-#define SOC_ADC_SAMPLE_FREQ_THRES_LOW ADC_LL_SAMPLE_FREQ_THRES_LOW
+#define SOC_ADC_MAX_CHANNEL_NUM        ADC_LL_MAX_CHANNEL_NUM
+#define SOC_ADC_CHANNEL_NUM(unit_id)   ADC_LL_CHANNEL_NUM(unit_id)
+#define SOC_ADC_RTC_MIN_BITWIDTH       ADC_LL_RTC_MIN_BITWIDTH
+#define SOC_ADC_RTC_MAX_BITWIDTH       ADC_LL_RTC_MAX_BITWIDTH
+#define SOC_ADC_SAMPLE_FREQ_THRES_LOW  ADC_LL_SAMPLE_FREQ_THRES_LOW
 #define SOC_ADC_SAMPLE_FREQ_THRES_HIGH ADC_LL_SAMPLE_FREQ_THRES_HIGH
 #endif
 
@@ -363,7 +363,11 @@ uint32_t __analogReadComparator(uint8_t pin) {
     }
   }
 
-  adc_oneshot_read(adc_handle[adc_unit].adc_oneshot_handle, channel, &value);
+  err = adc_oneshot_read(adc_handle[adc_unit].adc_oneshot_handle, channel, &value);
+  if (err != ESP_OK) {
+    log_e("adc_oneshot_read failed with error: %d", err);
+    return 0;
+  }
   return (uint32_t)value;
 }
 #else
@@ -388,7 +392,11 @@ uint16_t __analogRead(uint8_t pin) {
     }
   }
 
-  adc_oneshot_read(adc_handle[adc_unit].adc_oneshot_handle, channel, &value);
+  err = adc_oneshot_read(adc_handle[adc_unit].adc_oneshot_handle, channel, &value);
+  if (err != ESP_OK) {
+    log_e("adc_oneshot_read failed with error: %d", err);
+    return 0;
+  }
   return mapResolution(value);
 }
 #endif
@@ -399,7 +407,7 @@ int32_t __analogReadMilliVolts(uint8_t pin) {
   adc_unit_t adc_unit;
   esp_err_t err = ESP_OK;
 
-  adc_oneshot_io_to_channel(pin, &adc_unit, &channel);
+  err = adc_oneshot_io_to_channel(pin, &adc_unit, &channel);
   if (err != ESP_OK) {
     log_e("Pin %u is not ADC pin!", pin);
     return value;
