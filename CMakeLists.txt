@@ -190,6 +190,7 @@ if(IDF_TARGET MATCHES "esp32s2|esp32s3|esp32p4|esp32s31" AND CONFIG_TINYUSB_ENAB
     libraries/USB/src/USBHostHIDReportMapDump.cpp
     libraries/USB/src/USBHostMSC.cpp
     libraries/USB/src/USBHostSerial.cpp
+    libraries/USB/src/USBHostMIDI.cpp
     libraries/USB/src/USBMSCFS.cpp
     libraries/USB/src/USBHIDKeyboard.cpp
     libraries/USB/src/keyboardLayout/KeyboardLayout_da_DK.cpp
