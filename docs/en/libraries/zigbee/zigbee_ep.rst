@@ -57,6 +57,43 @@ Sets the hardware version for the endpoint. The value is added to the Basic clus
 
 * ``version`` - Hardware version (0-255)
 
+setStackVersion
+^^^^^^^^^^^^^^^
+
+Sets the Basic cluster Stack Version attribute (0x0002). This ZCL attribute is deprecated. Must be called before ``Zigbee.addEndpoint()``.
+
+.. code-block:: arduino
+
+    void setStackVersion(uint8_t version);
+
+* ``version`` - Stack version (0-255)
+
+setDateCode
+^^^^^^^^^^^
+
+Sets the Basic cluster Date Code attribute (0x0006). Must be called before ``Zigbee.addEndpoint()``.
+
+.. code-block:: arduino
+
+    bool setDateCode(const char *date_code);
+
+* ``date_code`` - Date code (max 16 characters). Example: ``setDateCode("20261130")``
+
+This function will return ``true`` if set successfully, ``false`` otherwise.
+
+setSWBuildID
+^^^^^^^^^^^^
+
+Sets the Basic cluster SW Build ID attribute (0x4000). Must be called before ``Zigbee.addEndpoint()``.
+
+.. code-block:: arduino
+
+    bool setSWBuildID(const char *sw_build_id);
+
+* ``sw_build_id`` - Software build identifier (max 16 characters). Example: ``setSWBuildID("1.0.0")``
+
+This function will return ``true`` if set successfully, ``false`` otherwise.
+
 setDeviceEnabled
 ^^^^^^^^^^^^^^^^
 
@@ -114,6 +151,36 @@ Gets the endpoint number assigned to this device.
     uint8_t getEndpoint();
 
 This function will return the endpoint number (1-254).
+
+Attribute Persistence
+*********************
+
+setAttributePersistent
+^^^^^^^^^^^^^^^^^^^^^^
+
+Stores one local attribute in the Zigbee NVS dataset. Call it after the attribute exists and before ``Zigbee.begin()``. The bit has to be set again on every boot, before the device is registered. The next local write is stored and the stack loads it during ``Zigbee.begin()``.
+
+Endpoint classes provide a named overload (``ZIGBEE_LIGHT_ON_OFF``, ``ANALOG_INPUT``, and so on). Use this form for an attribute that has no name on the class, such as a manufacturer-specific attribute.
+
+.. code-block:: arduino
+
+    bool setAttributePersistent(uint16_t cluster_id, uint16_t attr_id, bool persistent = true, uint8_t cluster_role = EZB_ZCL_CLUSTER_SERVER);
+
+* ``cluster_id`` - Cluster containing the attribute
+* ``attr_id`` - Attribute to store
+* ``persistent`` - ``true`` to store, ``false`` to stop storing
+* ``cluster_role`` - Cluster role (default server)
+
+This function will return ``true`` if the attribute was updated, ``false`` otherwise.
+
+restoreState
+^^^^^^^^^^^^
+
+Copies stored attributes into the endpoint and runs its output callback. Call after ``Zigbee.begin()`` when this endpoint drives a local output. Measured values, such as temperature, are not stored. An endpoint with no local output can skip this.
+
+.. code-block:: arduino
+
+    void restoreState();
 
 Binding Management
 ******************

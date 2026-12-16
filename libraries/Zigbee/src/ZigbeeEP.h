@@ -83,6 +83,8 @@ class ZigbeeEP {
 public:
   // constants and limits
   static constexpr size_t ZB_MAX_NAME_LENGTH = 32;
+  static constexpr size_t ZB_MAX_DATE_CODE_LENGTH = 16;
+  static constexpr size_t ZB_MAX_SW_BUILD_ID_LENGTH = 16;
 
   /**
    * @brief Construct a Zigbee endpoint.
@@ -117,6 +119,32 @@ public:
    * @param version Hardware version (0-255).
    */
   void setHardwareVersion(uint8_t version);
+  /**
+   * @brief Set the Basic cluster Stack Version attribute (0x0002).
+   *
+   * This ZCL attribute is deprecated. Must be called before `Zigbee.addEndpoint()`.
+   *
+   * @param version Stack version (0-255).
+   */
+  void setStackVersion(uint8_t version);
+  /**
+   * @brief Set the Basic cluster Date Code attribute (0x0006).
+   *
+   * Stored as a ZCL character string. Must be called before `Zigbee.addEndpoint()`.
+   *
+   * @param date_code Date code (max 16 characters). Example: `setDateCode("20261130")`.
+   * @return true if set successfully.
+   */
+  bool setDateCode(const char *date_code);
+  /**
+   * @brief Set the Basic cluster SW Build ID attribute (0x4000).
+   *
+   * Stored as a ZCL character string. Must be called before `Zigbee.addEndpoint()`.
+   *
+   * @param sw_build_id Software build identifier (max 16 characters). Example: `setSWBuildID("1.0.0")`.
+   * @return true if set successfully.
+   */
+  bool setSWBuildID(const char *sw_build_id);
 
   /**
    * @brief Get the endpoint number assigned to this device.
@@ -247,16 +275,25 @@ public:
   /**
    * @brief Persist a local attribute in the Zigbee NVS dataset.
    *
-   * Call after the attribute exists (typically after `role()` plus cluster setup,
-   * before or after `begin()`). The next local write is stored and restored on reboot.
+   * Call after the attribute exists and before `Zigbee.begin()`. The next local write
+   * is stored and restored on reboot. The bit has to be set again on every boot.
    *
    * @param cluster_id Cluster containing the attribute.
    * @param attr_id Attribute to persist.
    * @param persistent true to persist, false to stop persisting.
    * @param cluster_role Cluster role (default: server).
    * @return true if configured successfully.
+   *
+   * Endpoint classes also provide a named overload, so a sketch can pass
+   * `ZIGBEE_LIGHT_ON_OFF` or `ANALOG_INPUT` instead of the ZCL ids.
    */
   bool setAttributePersistent(uint16_t cluster_id, uint16_t attr_id, bool persistent = true, uint8_t cluster_role = EZB_ZCL_CLUSTER_SERVER);
+  /**
+   * @brief Copy stored state into this endpoint and run its output callback.
+   *
+   * Call after `Zigbee.begin()` when a stored attribute drives a local output.
+   */
+  void restoreState();
   /**
    * @brief Read a cluster attribute into a caller-provided buffer.
    * @param cluster_id Cluster containing the attribute.
@@ -650,6 +687,13 @@ private:
   int32_t _read_timezone;
 
 protected:
+  /**
+   * @brief Copy restored state into the endpoint and apply outputs.
+   *
+   * Called from `restoreState()` after the stack has loaded the dataset.
+   */
+  virtual void restorePersistedState() {}
+
   uint8_t _endpoint;
   uint16_t _device_id;
   ezb_af_ep_config_t _ep_config;
@@ -658,7 +702,7 @@ protected:
   bool _allow_multiple_binding;
   bool _use_manual_binding;
   std::list<zb_device_params_t *> _bound_devices;
-  SemaphoreHandle_t lock;
+  SemaphoreHandle_t lock = nullptr;
   zb_power_source_t _power_source;
   uint8_t _time_status;
 
@@ -690,6 +734,9 @@ protected:
   char _zb_model[ZB_MAX_NAME_LENGTH + 2];
   uint8_t _app_version;
   uint8_t _hw_version;
+  uint8_t _stack_version;
+  char _zb_date_code[ZB_MAX_DATE_CODE_LENGTH + 2];
+  char _zb_sw_build_id[ZB_MAX_SW_BUILD_ID_LENGTH + 2];
   bool _device_enabled;
 
   ezb_zcl_power_config_cluster_server_config_t _power_config_cfg;
