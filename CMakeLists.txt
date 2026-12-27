@@ -177,39 +177,40 @@ set(ARDUINO_LIBRARY_Update_SRCS
 
 if(IDF_TARGET MATCHES "esp32s2|esp32s3|esp32p4|esp32s31" AND CONFIG_TINYUSB_ENABLED)
   set(ARDUINO_LIBRARY_USB_SRCS
-    libraries/USB/src/USBAudioCard.cpp
-    libraries/USB/src/USBHID.cpp
-    libraries/USB/src/USBHIDReportMapParse.c
-    libraries/USB/src/USBMIDI.cpp
-    libraries/USB/src/USBHIDMouse.cpp
-    libraries/USB/src/USBHostHID.cpp
-    libraries/USB/src/USBHostHIDMouse.cpp
-    libraries/USB/src/USBHostHIDGamepad.cpp
-    libraries/USB/src/USBHostHIDKeyboard.cpp
-    libraries/USB/src/USBHostHIDKeyboardDecode.cpp
-    libraries/USB/src/USBHostHIDReportMapDump.cpp
-    libraries/USB/src/USBHostMSC.cpp
-    libraries/USB/src/USBHostSerial.cpp
-    libraries/USB/src/USBHostMIDI.cpp
-    libraries/USB/src/USBMSCFS.cpp
-    libraries/USB/src/USBHIDKeyboard.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_da_DK.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_de_DE.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_en_US.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_es_ES.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_fr_CH.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_fr_FR.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_hu_HU.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_it_IT.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_ja_JP.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_pt_BR.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_pt_PT.cpp
-    libraries/USB/src/keyboardLayout/KeyboardLayout_sv_SE.cpp
-    libraries/USB/src/USBHIDGamepad.cpp
-    libraries/USB/src/USBHIDConsumerControl.cpp
-    libraries/USB/src/USBHIDSystemControl.cpp
-    libraries/USB/src/USBHIDVendor.cpp
-    libraries/USB/src/USBVendor.cpp)
+  libraries/USB/src/USBAudioCard.cpp
+  libraries/USB/src/USBAudioCardSyncMic.cpp
+  libraries/USB/src/USBHID.cpp
+  libraries/USB/src/USBHIDReportMapParse.c
+  libraries/USB/src/USBMIDI.cpp
+  libraries/USB/src/USBHIDMouse.cpp
+  libraries/USB/src/USBHostHID.cpp
+  libraries/USB/src/USBHostHIDMouse.cpp
+  libraries/USB/src/USBHostHIDGamepad.cpp
+  libraries/USB/src/USBHostHIDKeyboard.cpp
+  libraries/USB/src/USBHostHIDKeyboardDecode.cpp
+  libraries/USB/src/USBHostHIDReportMapDump.cpp
+  libraries/USB/src/USBHostMSC.cpp
+  libraries/USB/src/USBHostSerial.cpp
+  libraries/USB/src/USBHostMIDI.cpp
+  libraries/USB/src/USBMSCFS.cpp
+  libraries/USB/src/USBHIDKeyboard.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_da_DK.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_de_DE.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_en_US.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_es_ES.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_fr_CH.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_fr_FR.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_hu_HU.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_it_IT.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_ja_JP.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_pt_BR.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_pt_PT.cpp
+  libraries/USB/src/keyboardLayout/KeyboardLayout_sv_SE.cpp
+  libraries/USB/src/USBHIDGamepad.cpp
+  libraries/USB/src/USBHIDConsumerControl.cpp
+  libraries/USB/src/USBHIDSystemControl.cpp
+  libraries/USB/src/USBHIDVendor.cpp
+  libraries/USB/src/USBVendor.cpp)
 endif()
 
 set(ARDUINO_LIBRARY_WebServer_SRCS
