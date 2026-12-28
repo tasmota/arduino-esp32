@@ -107,6 +107,10 @@ dependencies:
     version: "^1.0.0"
     rules:
       - if: "idf_version >= 6.0 && target != esp32c2"
+  espressif/ch390:
+    version: "^0.4.1"
+    rules:
+      - if: "idf_version >= 5.4 && target != esp32c2"
   espressif/usb:
     version: "^1.6.1"
     require: public

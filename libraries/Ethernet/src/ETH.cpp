@@ -48,6 +48,10 @@
 #include "esp_netif_defaults.h"
 #include "esp_eth_phy.h"
 #include "esp_idf_version.h"
+#if ETH_PHY_CH390_SUPPORTED
+#include "esp_eth_mac_ch390.h"
+#include "esp_eth_phy_ch390.h"
+#endif
 
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
 #define emac_rmii_clock_gpio_t  int
@@ -645,6 +649,11 @@ esp_err_t ETHClass::eth_spi_read(uint32_t cmd, uint32_t addr, void *data, uint32
     _spi->write(((cmd & 0x01) << 7) | (addr & 0x7F));
   } else
 #endif
+#if ETH_PHY_CH390_SUPPORTED
+    if (_phy_type == ETH_PHY_CH390) {
+    _spi->write(((cmd & 0x01) << 7) | (addr & 0x7F));
+  } else
+#endif
 #if CONFIG_ETH_SPI_ETHERNET_W5500
     if (_phy_type == ETH_PHY_W5500) {
     _spi->write16(cmd);
@@ -683,6 +692,11 @@ esp_err_t ETHClass::eth_spi_write(uint32_t cmd, uint32_t addr, const void *data,
 
 #if CONFIG_ETH_SPI_ETHERNET_DM9051
   if (_phy_type == ETH_PHY_DM9051) {
+    _spi->write(((cmd & 0x01) << 7) | (addr & 0x7F));
+  } else
+#endif
+#if ETH_PHY_CH390_SUPPORTED
+    if (_phy_type == ETH_PHY_CH390) {
     _spi->write(((cmd & 0x01) << 7) | (addr & 0x7F));
   } else
 #endif
@@ -905,6 +919,28 @@ bool ETHClass::beginSPI(
 #endif
     _mac = esp_eth_mac_new_ksz8851snl(&mac_config, &eth_mac_config);
     _phy = esp_eth_phy_new_ksz8851snl(&phy_config);
+  } else
+#endif
+#if ETH_PHY_CH390_SUPPORTED
+    if (type == ETH_PHY_CH390) {
+    eth_ch390_config_t mac_config = ETH_CH390_DEFAULT_CONFIG(spi_host, &spi_devcfg);
+    mac_config.int_gpio_num = _pin_irq;
+#if ETH_SPI_SUPPORTS_NO_IRQ
+    if (_pin_irq < 0) {
+      mac_config.poll_period_ms = _poll_period_ms;
+    }
+#endif
+#if ETH_SPI_SUPPORTS_CUSTOM
+    if (_spi != NULL) {
+      mac_config.custom_spi_driver.config = this;
+      mac_config.custom_spi_driver.init = _eth_spi_init;
+      mac_config.custom_spi_driver.deinit = _eth_spi_deinit;
+      mac_config.custom_spi_driver.read = _eth_spi_read;
+      mac_config.custom_spi_driver.write = _eth_spi_write;
+    }
+#endif
+    _mac = esp_eth_mac_new_ch390(&mac_config, &eth_mac_config);
+    _phy = esp_eth_phy_new_ch390(&phy_config);
   } else
 #endif
   {
