@@ -281,14 +281,3 @@ partition_table = env.Command(
     ),
 )
 env.Depends("$BUILD_DIR/$PROGNAME$PROGSUFFIX", partition_table)
-
-#
-# LP-core image
-#
-
-_lp_core_spec = importlib.util.spec_from_file_location(
-    "pioarduino_lp_core", join(FRAMEWORK_DIR, "tools", "pioarduino_lp_core.py")
-)
-_lp_core_mod = importlib.util.module_from_spec(_lp_core_spec)
-_lp_core_spec.loader.exec_module(_lp_core_mod)
-_lp_core_mod.configure_lp_core(env, chip_variant, FRAMEWORK_LIBS_DIR)
