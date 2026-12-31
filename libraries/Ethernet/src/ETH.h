@@ -184,15 +184,23 @@ typedef emac_rmii_clock_mode_t eth_clock_mode_t;
 #endif
 #endif
 
+// CH390 is always an external component, there is no Kconfig option for it in ESP-IDF
+#if CONFIG_ETH_USE_SPI_ETHERNET && defined __has_include
+#if __has_include("esp_eth_mac_ch390.h") && __has_include("esp_eth_phy_ch390.h")
+#define ETH_PHY_CH390_SUPPORTED 1
+#endif
+#endif
+
 typedef enum {
 #if CONFIG_ETH_USE_ESP32_EMAC
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
   ETH_PHY_GENERIC,
-#define ETH_PHY_JL1101 ETH_PHY_GENERIC
+//#define ETH_PHY_JL1101 ETH_PHY_GENERIC  // Tasmota IDF has native JL1101 driver
 #endif
   ETH_PHY_LAN8720,
   ETH_PHY_TLK110,
   ETH_PHY_RTL8201,
+  ETH_PHY_JL1101,
   ETH_PHY_DP83848,
   ETH_PHY_KSZ8041,
   ETH_PHY_KSZ8081,
@@ -211,6 +219,9 @@ typedef enum {
 #endif
 #if CONFIG_ETH_SPI_ETHERNET_KSZ8851SNL
   ETH_PHY_KSZ8851,
+#endif
+#if ETH_PHY_CH390_SUPPORTED
+  ETH_PHY_CH390,
 #endif
   ETH_PHY_MAX
 } eth_phy_type_t;

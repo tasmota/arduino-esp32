@@ -22,7 +22,7 @@ kinds of creative coding, interactive objects, spaces or physical experiences.
 http://arduino.cc/en/Reference/HomePage
 """
 
-# Extends: https://github.com/pioarduino/platform-espressif32/blob/develop/builder/main.py
+# Extends: https://github.com/tasmota/platform-espressif32/blob/develop/builder/main.py
 
 import importlib.util
 from os.path import abspath, basename, isdir, isfile, join
@@ -37,7 +37,7 @@ chip_variant = chip_variant if chip_variant else build_mcu
 partitions_name = board_config.get("build.partitions", board_config.get("build.arduino.partitions", ""))
 
 FRAMEWORK_DIR = platform.get_package_dir("framework-arduinoespressif32")
-FRAMEWORK_LIBS_DIR = platform.get_package_dir("framework-arduinoespressif32-libs")
+FRAMEWORK_LIBS_DIR = join(FRAMEWORK_DIR, "tools", "esp32-arduino-libs")
 assert isdir(FRAMEWORK_DIR)
 
 
@@ -198,9 +198,15 @@ corelib_env.Append(CPPDEFINES=["ARDUINO_CORE_BUILD"])
 libs = []
 
 variants_dir = join(FRAMEWORK_DIR, "variants")
+try:
+    build_variants_dir = join(board_config.get("build.variants_dir"))
+except Exception:
+    build_variants_dir = ""
 
 if "build.variants_dir" in board_config:
-    variants_dir = join("$PROJECT_DIR", board_config.get("build.variants_dir"))
+    if len(build_variants_dir) > 1:
+        variants_dir = join("$PROJECT_DIR", board_config.get("build.variants_dir"))
+
 
 if "build.variant" in board_config:
     env.Append(CPPPATH=[join(variants_dir, board_config.get("build.variant"))])
@@ -223,6 +229,15 @@ env.Prepend(LIBS=libs)
 # Process framework extra images
 #
 
+# Tasmota places extra images "safeboot" in custom variants folder in project directory
+build_name = join(board_config.get("name"))
+if len(build_variants_dir) > 1:
+    EXTRA_IMG_DIR = join(variants_dir)
+else:
+    EXTRA_IMG_DIR = FRAMEWORK_DIR
+    if "tasmota" in build_name.lower():
+        EXTRA_IMG_DIR = join(EXTRA_IMG_DIR, "variants", "tasmota")
+
 env.Append(
     ELF2BINFLAGS=["--elf-sha256-offset", "0xb0"],
     LIBSOURCE_DIRS=[join(FRAMEWORK_DIR, "libraries")],
@@ -244,7 +259,7 @@ env.Append(
             join(FRAMEWORK_DIR, "tools", "partitions", "boot_app0.bin"),
         ),
     ]
-    + [(offset, join(FRAMEWORK_DIR, img)) for offset, img in board_config.get("upload.arduino.flash_extra_images", [])],
+    + [(offset, join(EXTRA_IMG_DIR, img)) for offset, img in board_config.get("upload.arduino.flash_extra_images", [])],
 )
 
 # Add an extra UF2 image if the 'TinyUF2' partition is selected
@@ -266,14 +281,3 @@ partition_table = env.Command(
     ),
 )
 env.Depends("$BUILD_DIR/$PROGNAME$PROGSUFFIX", partition_table)
-
-#
-# LP-core image
-#
-
-_lp_core_spec = importlib.util.spec_from_file_location(
-    "pioarduino_lp_core", join(FRAMEWORK_DIR, "tools", "pioarduino_lp_core.py")
-)
-_lp_core_mod = importlib.util.module_from_spec(_lp_core_spec)
-_lp_core_spec.loader.exec_module(_lp_core_mod)
-_lp_core_mod.configure_lp_core(env, chip_variant, FRAMEWORK_LIBS_DIR)
